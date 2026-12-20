@@ -5,7 +5,7 @@
 // Clean-room implementation from public, generic techniques (log-domain gain computer with quadratic soft
 // knee and hysteresis, peak and RMS detectors, branching attack/hold/release smoothing, TPT state-variable
 // filters, windowed-sinc halfband FIR oversampling). No third-party product code, assets or disassembly
-// were used. License: MITNC-1.0 (see LICENSE).
+// were used. License: MIT (see LICENSE).
 
 #pragma once
 #include <atomic>
