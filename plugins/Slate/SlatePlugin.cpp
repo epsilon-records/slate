@@ -1,4 +1,4 @@
-// Slate — plugin entry point. License: MIT.
+// Slate — plugin entry point. License: MITNC-1.0.
 #include "SlatePlugin.hpp"
 
 START_NAMESPACE_DISTRHO

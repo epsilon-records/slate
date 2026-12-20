@@ -1,4 +1,4 @@
-// Slate — custom vector UI (DPF/NanoVG). Original design. License: MIT.
+// Slate — custom vector UI (DPF/NanoVG). Original design. License: MITNC-1.0.
 #include "DistrhoUI.hpp"
 #include "SlatePlugin.hpp"
 #include "UserPresets.hpp"
