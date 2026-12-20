@@ -38,8 +38,10 @@ else:
     command = ["zip", "-r", archive, platform]
 subprocess.run(command, cwd="dist", check=True)
 
+manual = f"{plugin}-Manual.html"
+expected = {**files, manual: (Path("docs") / manual).read_bytes()}
 with ZipFile(Path("dist") / archive) as package:
-    for name, data in files.items():
+    for name, data in expected.items():
         entry = f"{platform}/{name}"
         if package.namelist().count(entry) != 1 or package.read(entry) != data:
             sys.exit(f"Missing, duplicate or mismatched {entry} in {archive}")
