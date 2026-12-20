@@ -1,4 +1,4 @@
-// Factory presets (each lists only what it changes from the engine defaults). License: MIT.
+// Factory presets (each lists only what it changes from the engine defaults). License: MITNC-1.0.
 // Engine defaults: Classic, threshold -40 dB, ratio 10:1, range 40 dB, knee 6 dB, attack 1 ms, hold 50 ms,
 // release 150 ms, no look-ahead, no oversampling, stereo, linked, internal sidechain, wet 0 dB, dry off.
 #pragma once
