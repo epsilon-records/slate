@@ -8,6 +8,29 @@ on:
   workflow_dispatch:
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Engine tests (features, fuzz, presets)
+        run: |
+          set -e
+          cd tests
+          for t in features fuzz presets; do
+            g++ -std=c++17 -O2 -I../plugins/Slate -o $t $t.cpp
+            ./$t > $t.log || { tail -40 $t.log | sed 's/^/::error::/'; exit 1; }
+            tail -2 $t.log
+          done
+      - name: Release-flag tests (fuzz and NaN recovery, built with the plugin's optimisation flags)
+        run: |
+          set -e
+          cd tests
+          for t in fuzz recovery; do
+            g++ -std=c++17 -O3 -ffast-math -fno-finite-math-only -I../plugins/Slate -o $t $t.cpp
+            ./$t > $t.log || { tail -40 $t.log | sed 's/^/::error::/'; exit 1; }
+            tail -2 $t.log
+          done
+
   macos:
     runs-on: macos-15
     steps:
@@ -77,7 +100,7 @@ jobs:
           cp -R bin/*.vst3 bin/*.component bin/*.clap dist/macos-universal/ 2>/dev/null || true
           [ -e bin/Slate.vst ] && cp -R bin/Slate.vst dist/macos-universal/
           cp docs/Slate-Manual.html dist/macos-universal/
-          cd dist && ditto -c -k --keepParent macos-universal Slate-macos-universal.zip
+          python3 .github/archive.py Slate macos-universal
       - uses: actions/upload-artifact@v4
         with:
           name: Slate-macos-universal
@@ -96,7 +119,7 @@ jobs:
       - run: make -C plugins/Slate -j3 WINDOWS=true CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++
       - run: |
           mkdir -p dist/windows-x64 && cp -R bin/Slate.vst3 bin/Slate.clap bin/Slate-vst.dll docs/Slate-Manual.html dist/windows-x64/
-          cd dist && zip -r Slate-windows-x64.zip windows-x64
+          python3 .github/archive.py Slate windows-x64
       - uses: actions/upload-artifact@v4
         with:
           name: Slate-windows-x64
@@ -115,7 +138,7 @@ jobs:
       - run: make -C plugins/Slate -j3
       - run: |
           mkdir -p dist/linux-x64 && cp -R bin/Slate.vst3 bin/Slate.clap bin/Slate-vst.so docs/Slate-Manual.html dist/linux-x64/
-          cd dist && zip -r Slate-linux-x64.zip linux-x64
+          python3 .github/archive.py Slate linux-x64
       - uses: actions/upload-artifact@v4
         with:
           name: Slate-linux-x64

@@ -193,6 +193,9 @@ public:
     void allNotesOff() { std::fill(held, held + 128, false); numHeld = 0; }
 
     // sc may be null when the host gives no sidechain
+    // a NaN or infinite sample would stay in the filters, delays and followers for good, so a bad sample becomes silence
+    static inline float cleanIn(float x) { return std::fabs(x) < 1e6f ? x : 0.f; }
+
     void process(const float* inL, const float* inR, const float* scL, const float* scR, float* outL, float* outR, uint32_t n) {
         const int wantOs = osOf(p[kOversampling]), wantLa = laOf(p[kLookahead]);
         if ((wantOs != os || wantLa != laSamples) && fadeState == 0) fadeState = 1;
@@ -215,8 +218,8 @@ public:
             sScGain += (tScGain - sScGain) * smooth; sWet += (tWet - sWet) * smooth; sDry += (tDry - sDry) * smooth;
             sPanL += (tPanL - sPanL) * smooth; sPanR += (tPanR - sPanR) * smooth;
             const float lst = listen ? 1.f : 0.f; sListen += (lst - sListen) * smooth;
-            hist[0][hp] = inL[i]; hist[1][hp] = inR[i]; hist[2][hp] = external ? scL[i] : 0.f; hist[3][hp] = external ? scR[i] : 0.f;
-            for (int c = 0; c < 2; ++c) mIn[c] = std::max(mIn[c] * meterFall, std::fabs(c ? inR[i] : inL[i]));
+            hist[0][hp] = cleanIn(inL[i]); hist[1][hp] = cleanIn(inR[i]); hist[2][hp] = external ? cleanIn(scL[i]) : 0.f; hist[3][hp] = external ? cleanIn(scR[i]) : 0.f;
+            for (int c = 0; c < 2; ++c) mIn[c] = std::max(mIn[c] * meterFall, std::fabs(c ? cleanIn(inR[i]) : cleanIn(inL[i])));
             // detector: the (sidechain) signal, earlier than the audio by the look-ahead
             const int di = (hp - upLat) & histMask, base = external ? 2 : 0;
             float d[2] = { hist[base][di], hist[base + 1][di] };
@@ -286,7 +289,7 @@ public:
             const float gd = gainDb();
             mGain = std::fabs(gd) > std::fabs(mGain) ? gd : mGain * 0.9995f;
             // display history
-            hPkIn = std::max(hPkIn, std::max(std::fabs(inL[i]), std::fabs(inR[i])));
+            hPkIn = std::max(hPkIn, std::max(std::fabs(cleanIn(inL[i])), std::fabs(cleanIn(inR[i]))));
             hPkOut = std::max(hPkOut, std::max(std::fabs(o[0]), std::fabs(o[1])));
             hDetMax = std::max(hDetMax, detectorDb());
             if (std::fabs(gd) > std::fabs(hGainEx)) hGainEx = gd;
